@@ -124,6 +124,7 @@
     context.translate(-836 - (zoom - 1) / zoom * 367, -470 + (zoom - 1) / zoom * 263);
     context.globalAlpha = blend;
     context.drawImage(image, 0, 0, 1672, 941);
+    window.studioArcade?.drawMonitor(context, time);
     if (deskLit) {
       context.save(); context.fillStyle = '#c9e7b833'; context.shadowColor = '#e6ffc1'; context.shadowBlur = 12;
       context.beginPath(); context.moveTo(544, 354); context.lineTo(654, 307); context.lineTo(654, 389); context.lineTo(544, 428); context.closePath(); context.fill(); context.restore();
@@ -177,7 +178,7 @@
     if (!entering && (screenX || screenY)) {
       path = []; queuedInteraction = undefined; sitting = false;
     }
-    const pace = !entering && !sitting ? world.moveActor(person, screenX, screenY, path, dt) : 0;
+    const pace = !entering && !sitting && !window.studioArcade?.isOpen ? world.moveActor(person, screenX, screenY, path, dt) : 0;
     const moving = pace > .08;
     closest = world.hotspots.filter(item => Math.hypot(item.x - person.x, item.y - person.y) < 1.15)
       .sort((a, b) => Math.hypot(a.x - person.x, a.y - person.y) - Math.hypot(b.x - person.x, b.y - person.y))[0];
@@ -200,7 +201,7 @@
     person.facing = 'up';
     if (item.id === 'board') enter(true);
     if (item.id === 'record') music();
-    if (item.id === 'desk') { deskLit = !deskLit; say('脚本、分镜与 AI 工作流，都收在洞洞板的项目说明里。'); }
+    if (item.id === 'desk') { deskLit = true; window.studioArcade?.open(); }
     if (item.id === 'books') say('法律、商业与技术。去洞洞板翻开项目，继续阅读。');
     if (item.id === 'sofa') { sitting = !sitting; say(sitting ? '坐一会儿。准备好了，去洞洞板看看。' : '继续探索房间吧。'); }
   }
@@ -250,7 +251,7 @@
   walking.src = 'assets/studio/character-walk-v2.webp';
   resting.src = 'assets/studio/character-idle-v2.webp';
   window.addEventListener('keydown', event => {
-    if (!visible || entering || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('button, input, select')) return;
+    if (!visible || entering || window.studioArcade?.isOpen || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('button, input, select')) return;
     const direction = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' }[event.code];
     if (direction) { event.preventDefault(); held.add(direction); }
     if (event.code === 'KeyE' && !event.repeat) { event.preventDefault(); interact(); }
@@ -260,6 +261,7 @@
     if (direction) held.delete(direction);
   });
   window.addEventListener('blur', () => held.clear());
+  window.addEventListener('studio-arcade-open', () => { held.clear(); path = []; queuedInteraction = undefined; person.vx = person.vy = 0; message.hidden = true; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) held.clear(); });
   canvas.addEventListener('pointerdown', event => {
     if (!ready || entering) return;
@@ -291,6 +293,7 @@
     start({ bypass = false } = {}) {
       let seen = false;
       try { seen = sessionStorage.getItem('paper-studio-seen') === 'yes'; } catch { /* Session storage is optional. */ }
+      if (location.hash === '#arcade') { show(); window.studioArcade?.open(); return new Promise(resolve => { complete = resolve; }); }
       if (bypass || seen || reduced.matches) return Promise.resolve();
       return new Promise(resolve => { complete = resolve; show(); });
     }
