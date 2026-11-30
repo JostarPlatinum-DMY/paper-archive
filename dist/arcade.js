@@ -4,11 +4,11 @@
   dialog.innerHTML = `
     <header class="arcade-top"><div><p>STUDIO BREAK / PLAYABLE DEMO</p><h2 id="arcade-title">夕光跑跑 · Sunset Run</h2></div><button type="button" data-exit aria-label="关闭游戏，返回房间">返回房间 ×</button></header>
     <div class="arcade-bezel"><div class="arcade-screen">
-      <canvas width="960" height="420" tabindex="0" aria-label="横版自动跑酷，空格或上方向键跳跃，P 暂停，Esc 返回房间"></canvas>
+      <canvas width="960" height="420" tabindex="0" aria-label="小猫跑酷，轻点短跳，长按高跳，P 暂停，Esc 返回房间"></canvas>
       <div class="arcade-hud"><div>旅途得分<strong data-score>0000</strong></div><div>个人最佳 <span data-best>0</span><strong data-speed>1.0 ×</strong></div></div>
       <div class="arcade-overlay"><h3></h3><p></p><button type="button" class="arcade-primary"></button></div>
     </div></div>
-    <footer class="arcade-bottom"><div><p><b>空格 / ↑ / 点按画面</b> 跳跃 · P 暂停</p><p>跨过书堆、花盆与纸箱，跑得越久，夕光流动得越快。</p><span class="arcade-status" role="status" aria-live="polite">准备出发</span></div><div class="arcade-actions"><button type="button" data-pause>暂停</button><button type="button" class="arcade-jump">跳跃</button></div></footer>`;
+    <footer class="arcade-bottom"><div><p><b>轻点短跳 / 长按高远跳</b> 跳跃 · P 暂停</p><p>空格 / ↑ / 按住画面或跳跃键 · 留意叠放与连续障碍。</p><span class="arcade-status" role="status" aria-live="polite">准备出发</span></div><div class="arcade-actions"><button type="button" data-pause>暂停</button><button type="button" class="arcade-jump">跳跃</button></div></footer>`;
   document.body.append(dialog);
   const canvas = dialog.querySelector('canvas'), ctx = canvas.getContext('2d');
   const game = new DeskRunner();
@@ -22,7 +22,7 @@
     const state = game.state;
     overlay.hidden = state === 'running';
     overlay.querySelector('h3').textContent = state === 'over' ? '再跑远一点？' : state === 'paused' ? '让夕光等一等' : '把忙碌留在身后';
-    overlay.querySelector('p').textContent = state === 'over' ? `本次 ${game.score} 分 · 跨过 ${game.passed} 个障碍` : state === 'paused' ? '已经为你暂停，准备好了再继续。' : '一小段不赶时间的旅途。跳过障碍，感受逐渐加速。';
+    overlay.querySelector('p').textContent = state === 'over' ? `本次 ${game.score} 分 · 跨过 ${game.passed} 个障碍` : state === 'paused' ? '已经为你暂停，准备好了再继续。' : '陪小猫穿过夕光。轻点短跳，长按越过高墙与长障碍。';
     primary.textContent = state === 'over' ? '再玩一次' : state === 'paused' ? '继续旅途' : '开始跑跑';
     pause.disabled = state === 'ready' || state === 'over';
     pause.textContent = state === 'paused' ? '继续' : '暂停';
@@ -39,33 +39,56 @@
     canvas.focus({ preventScroll: true });
   }
   function togglePause() {
+    releaseAll();
     if (!['running','paused'].includes(game.state)) return;
     game.state = game.state === 'running' ? 'paused' : 'running'; previous = undefined; ui();
   }
+  const catImage=new Image();
+  let catAtlas;
+  catImage.addEventListener('load',()=>{
+    const sheet=document.createElement('canvas');sheet.width=catImage.naturalWidth;sheet.height=catImage.naturalHeight;
+    const c=sheet.getContext('2d',{willReadFrequently:true});c.drawImage(catImage,0,0);
+    const pixels=c.getImageData(0,0,sheet.width,sheet.height);
+    for(let i=3;i<pixels.data.length;i+=4)if(pixels.data[i]<32)pixels.data[i]=0;
+    c.putImageData(pixels,0,0);
+    const frames=[];
+    for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+      let x0=sheet.width,y0=sheet.height,x1=0,y1=0;
+      for(let y=Math.round(row*sheet.height/3);y<Math.round((row+1)*sheet.height/3);y++)for(let x=Math.round(col*sheet.width/4);x<Math.round((col+1)*sheet.width/4);x++){
+        if(pixels.data[(y*sheet.width+x)*4+3]<80)continue;
+        x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+      }
+      frames.push({x:x0,y:y0,w:x1-x0+1,h:y1-y0+1});
+    }
+    catAtlas={sheet,frames,scale:134/(frames.reduce((sum,f)=>sum+f.w,0)/12)};
+  });
+  catImage.src='assets/studio/sunset-cat.webp';
+  function drawCat(painter,x,foot,pose,scale=1) {
+    if(!catAtlas)return;
+    const f=catAtlas.frames[pose],k=catAtlas.scale*scale;
+    painter.save();painter.imageSmoothingEnabled=true;painter.imageSmoothingQuality='high';
+    painter.drawImage(catAtlas.sheet,f.x,f.y,f.w,f.h,x-f.w*k*.62,foot-f.h*k,f.w*k,f.h*k);painter.restore();
+  }
   function hero() {
-    const x=172, foot=332-game.y;
-    const gait = game.state==='running' && !game.y ? Math.sin(game.distance / 14) * 7 : 0;
-    ctx.save(); ctx.translate(x,foot);
-    box(6,-6,12,6,'#694c37'); box(24,-6,15,6,'#694c37');
-    box(8,-31,11,27-gait,'#596c4d'); box(23,-31,11,27+gait,'#738261');
-    box(6,-7-gait,14,7,'#674b38'); box(23,-7+gait,16,7,'#674b38');
-    box(5,-65,29,36,'#e9d8b8'); box(6,-63,5,30,'#fff0cf'); box(28,-59,6,27,'#c5b18d');
-    box(7,-32,26,4,'#5e5137'); box(21,-32,4,3,'#d4b667');
-    box(1,-57,8,23+gait/2,'#ead7b3'); box(31,-57,8,23-gait/2,'#ead7b3');
-    box(2,-36+gait/2,6,8,'#c9956c'); box(33,-36-gait/2,6,8,'#d4a27a');
-    box(14,-72,13,11,'#c9956c'); box(10,-89,26,23,'#d9ab80'); box(34,-80,5,7,'#d9ab80');
-    box(8,-94,27,15,'#4f3929'); box(5,-90,9,19,'#4f3929'); box(12,-99,19,10,'#61452e');
-    box(19,-97,9,4,'#8a633e'); box(30,-82,3,4,'#3a352c'); box(7,-75,7,7,'#61452e');
-    box(13,-63,14,5,'#af7250'); ctx.restore();
+    let pose=8;
+    if(game.y>0)pose=game.takeoff>.06?4:game.vy>230?5:game.vy> -180?6:7;
+    else if(game.landing>0)pose=9;
+    else if(game.state==='running')pose=Math.floor(game.distance/20)%4;
+    drawCat(ctx,197,332-game.y,pose);
   }
   function obstacle(item) {
-    const {x,w,h,kind}=item, y=332-h;
-    if(kind===0) { // clothbound books
-      box(x,y,w,h,'#a76c51'); box(x+4,y+4,w-8,10,'#f0dfb8'); box(x,y+18,w,4,'#6a7a60'); box(x+4,y+25,w-8,14,'#d9bd87'); box(x+7,y+28,w-15,2,'#9f8559');
-    } else if(kind===1) {
-      box(x+5,y+38,w-10,28,'#ad7959'); box(x+2,y+35,w-4,6,'#cb966e');
-      box(x+16,y+5,5,32,'#617652'); box(x+1,y+10,15,12,'#83935c'); box(x+21,y,15,12,'#60764e'); box(x+21,y+19,16,11,'#9aab70');
-    } else { box(x,y,w,h,'#c99765'); box(x+3,y+4,w-6,4,'#e2b780'); box(x+21,y,9,h,'#e8c99b'); box(x+5,y+h-11,11,3,'#976a46'); }
+    const {x,w,h,kind}=item,bottom=item.bottom||0,y=332-h,height=h-bottom;
+    if(kind===0){
+      const colors=['#788967','#b78360','#d8bc85'];
+      for(let i=0;i<Math.ceil(height/17);i++){const bh=Math.min(17,height-i*17),by=332-bottom-i*17-bh;box(x,by,w,bh,colors[i%3]);box(x+4,by+3,w-8,Math.max(2,bh-6),'#efe0ba');box(x,by,4,bh,colors[i%3]);}
+    }else if(kind===1){
+      box(x+4,y+height*.56,w-8,height*.44,'#b88160');box(x+1,y+height*.54,w-2,5,'#d39c70');
+      box(x+w*.45,y+8,4,height*.5,'#617652');box(x+2,y+9,w*.43,12,'#83935c');box(x+w*.5,y,w*.45,13,'#60764e');box(x+w*.51,y+21,w*.46,10,'#9aab70');
+    }else if(kind===2){box(x,y,w,height,'#c99765');box(x+3,y+4,w-6,4,'#e2b780');box(x+w*.42,y,9,height,'#e8c99b');box(x+5,y+height-11,11,3,'#976a46');
+    }else if(kind===3){box(x,y,w,height,'#a8b19b');box(x+3,y+4,w-6,height-7,'#d5dcc5');box(x+w*.5-8,y+9,16,6,'#6b7c67');box(x+4,y+height-5,w-8,3,'#7b8e78');
+    }else if(kind===4){box(x,y+6,w,height-6,'#dbc79d');box(x+3,y,w-6,8,'#eee0be');box(x+8,y+14,w-16,13,'#819478');box(x+w,y+12,7,16,'#a68a61');
+    }else if(kind===5){box(x,y,w,height,'#c3a375');for(let k=6;k<w;k+=10)box(x+k,y+4,3,height-8,'#a48960');box(x,y,w,5,'#e4c99c');box(x,y+height-6,w,6,'#927453');
+    }else {box(x,y,w,height,'#9aa98b');box(x+3,y+4,w-6,height-8,'#c6cdae');box(x+9,y+height*.4,w-18,7,'#7c8d72');}
   }
   function draw() {
     const d=game.distance, parallax=reduced ? 0 : d;
@@ -99,16 +122,24 @@
     window.dispatchEvent(new Event('studio-arcade-open'));
   }
   dialog.querySelector('[data-exit]').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{ cancelAnimationFrame(raf); raf=0; game.state='paused'; lastFocus?.focus({preventScroll:true}); });
+  dialog.addEventListener('close',()=>{ cancelAnimationFrame(raf); raf=0; game.state='paused'; releaseAll(); lastFocus?.focus({preventScroll:true}); });
   primary.addEventListener('click',action); pause.addEventListener('click',togglePause);
-  dialog.querySelector('.arcade-jump').addEventListener('pointerdown',e=>{e.preventDefault();action();});
-  dialog.querySelector('.arcade-jump').addEventListener('click',e=>{if(e.detail===0) action();});
-  canvas.addEventListener('pointerdown',e=>{e.preventDefault();action();});
+  const controls=new Set();
+  function press(source){if(controls.has(source))return;const first=controls.size===0;controls.add(source);if(first)action();}
+  function release(source){controls.delete(source);if(!controls.size)game.release();}
+  function releaseAll(){controls.clear();game.release();}
+  for(const target of [canvas,dialog.querySelector('.arcade-jump')]){
+    target.addEventListener('pointerdown',e=>{e.preventDefault();target.setPointerCapture(e.pointerId);press('pointer'+e.pointerId);});
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])target.addEventListener(type,e=>release('pointer'+e.pointerId));
+  }
+  dialog.querySelector('.arcade-jump').addEventListener('click',e=>{if(e.detail===0){action();game.release();}});
   dialog.addEventListener('keydown',e=>{
-    if(e.code==='Escape') return;
-    if(['Space','ArrowUp','KeyW','KeyP'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if(!e.repeat) e.code==='KeyP'?togglePause():action(); }
+    if(['Space','ArrowUp','KeyW','KeyP'].includes(e.code)){
+      e.preventDefault();e.stopPropagation();if(!e.repeat){if(e.code==='KeyP')togglePause();else press(e.code);}
+    }
   });
-  function autoPause() { if(dialog.open && game.state==='running') { game.state='paused'; ui(); } }
+  window.addEventListener('keyup',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))release(e.code);});
+  function autoPause() { releaseAll(); if(dialog.open && game.state==='running') { game.state='paused'; ui(); } }
   window.addEventListener('blur',autoPause); document.addEventListener('visibilitychange',()=>{if(document.hidden) autoPause();});
   function drawMonitor(painter, time) {
     const phase=reduced?0:time/1000;
@@ -118,9 +149,7 @@
     painter.fillStyle='#9eaf8a'; painter.fillRect(0,49,104,16);
     painter.fillStyle='#b99263'; painter.fillRect(0,65,104,20);
     const hop=Math.max(0,Math.sin(phase*3))*17;
-    painter.fillStyle='#eee2c2'; painter.fillRect(22,48-hop,6,12);
-    painter.fillStyle='#554432'; painter.fillRect(22,43-hop,7,6);
-    painter.fillStyle='#63754f'; painter.fillRect(22,60-hop,3,5); painter.fillRect(27,60-hop,3,5);
+    drawCat(painter,28,65-hop,Math.floor(phase*8)%4,.16);
     painter.fillStyle='#a87a56'; painter.fillRect(104-(phase*27%130),54,8,11);
     painter.fillStyle='#344f3e'; painter.font='8px monospace'; painter.fillText('SUNSET RUN',9,13);
     painter.fillStyle='#fff7df'; painter.fillRect(39,73,27,9); painter.fillStyle='#45604b'; painter.font='7px monospace'; painter.fillText('PLAY',44,80);
