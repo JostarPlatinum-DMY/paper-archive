@@ -1,4 +1,9 @@
 const translatedCopy = {
+  "滑动选择 · 点击展开": ["滑動選擇 · 點擊展開", "Browse the spines · Click to open"],
+  "影像作品册": ["影像作品冊", "Film Portfolio"],
+  "播放作品": ["播放作品", "Play film"],
+  "影院模式": ["影院模式", "Cinema mode"],
+  "返回影像册": ["返回影像冊", "Return to album"],
   "武汉新东方培训学校": ["武漢新東方培訓學校", "Wuhan New Oriental Training School"],
   "用户运营": ["用戶運營", "User Operations"],
   "社群搭建": ["社群搭建", "Community Setup"],

@@ -9,12 +9,14 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="room.css">
   <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="book-design.css">
   <script defer src="locales.js"></script>
   <script defer src="assets/keycamp/embed.js"></script>
   <script defer src="room-world.js"></script>
   <script defer src="arcade-engine.js"></script>
   <script defer src="arcade.js"></script>
   <script defer src="room.js"></script>
+  <script defer src="movie-album.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -210,45 +212,46 @@
     <nav class="bookcase" aria-label="项目书架">
       <div class="book-volume book-video" data-work-group="operations">
         <button class="book-link" type="button" data-project="video" aria-expanded="false" aria-controls="front-video">
-          <span class="book-model"><span class="book-title">AI 宣传视频工作流</span><span class="book-mark" aria-hidden="true">↗</span></span>
+          <span class="book-model"><svg class="book-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 3v18M16 3v18M4 8h4m8 0h4M4 16h4m8 0h4"/></svg><span class="book-title">AI 宣传视频工作流</span><span class="book-mark">运营项目</span><span class="book-ribbon" aria-hidden="true"></span></span>
         </button>
         <div class="book-front" id="front-video" inert></div>
       </div>
       <div class="book-volume book-market" data-work-group="operations">
         <button class="book-link" type="button" data-project="market" aria-expanded="false" aria-controls="front-market">
-          <span class="book-model"><span class="book-title">CDKey 平台方案</span><span class="book-mark" aria-hidden="true">↗</span></span>
+          <span class="book-model"><svg class="book-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 7h8c5 0 8 12 4 12l-5-4H9l-5 4C0 19 3 7 8 7Z"/><path d="M7 9v5m-2-2h5m6-2h.1m2 3h.1"/></svg><span class="book-title">CDKey 平台方案</span><span class="book-mark">运营项目</span><span class="book-ribbon" aria-hidden="true"></span></span>
         </button>
         <div class="book-front" id="front-market" inert></div>
       </div>
       <div class="book-volume book-review" data-work-group="prototype">
         <button class="book-link" type="button" data-project="campaign" aria-expanded="false" aria-controls="front-campaign">
-          <span class="book-model">
+          <span class="book-model"><svg class="book-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5M8 16l4-9 4 9m-6-3h4"/></svg>
             <span class="book-title">文案审阅台</span>
-            <span class="book-mark" aria-hidden="true">↗</span>
+            <span class="book-mark">工具原型</span><span class="book-ribbon" aria-hidden="true"></span>
           </span>
         </button>
         <div class="book-front" id="front-campaign" inert></div>
       </div>
       <div class="book-volume book-form" data-work-group="prototype">
         <button class="book-link" type="button" data-project="resume" aria-expanded="false" aria-controls="front-resume">
-          <span class="book-model">
+          <span class="book-model"><svg class="book-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M9 4v16m6-10v10M3 15h18"/></svg>
             <span class="book-title">表单预填助手</span>
-            <span class="book-mark" aria-hidden="true">↗</span>
+            <span class="book-mark">工具原型</span><span class="book-ribbon" aria-hidden="true"></span>
           </span>
         </button>
         <div class="book-front" id="front-resume" inert></div>
       </div>
     </nav>
+    <p class="bookcase-hint">滑动选择 · 点击展开</p>
   </template>
 
   <template id="project-covers">
     <div class="project-art art-campaign" data-cover="campaign"><img src="assets/sunset-editorial.webp" width="720" height="358" alt="夕光下的内容校样与平板电脑"></div>
     <div class="project-art art-resume" data-cover="resume"><img src="assets/sunset-form.webp" width="720" height="358" alt="笔记本屏幕上的表单与触控板"></div>
     <figure class="case-film" data-cover="video">
-      <video class="case-film-player" controls playsinline preload="none" poster="assets/sunset-video.webp" src="assets/media/President%20Show.mov.mov" aria-label="作品视频"></video>
+      <div class="movie-stage"><video class="case-film-player" controls playsinline preload="none" poster="assets/sunset-video.webp" src="assets/media/President%20Show.mov.mov" aria-label="作品视频"></video><button class="movie-play" type="button"><span class="movie-play-symbol" aria-hidden="true">▶</span><span>播放作品</span></button></div>
       <figcaption class="case-film-caption">
         <div><span class="eyebrow">作品视频</span><strong lang="en">President Show</strong></div>
-        <a class="case-film-download" href="assets/media/President%20Show.mov.mov" download="President Show.mov.mov">下载原始 MOV ↗</a>
+        <button class="movie-cinema-toggle" type="button">影院模式</button><a class="case-film-download" href="assets/media/President%20Show.mov.mov" download="President Show.mov.mov">下载原始 MOV ↗</a>
       </figcaption>
       <p class="case-film-error" role="status" hidden>当前浏览器无法播放此视频。请下载原文件观看。</p>
     </figure>
@@ -256,15 +259,19 @@
   </template>
 
   <template id="view-video">
-    <p class="eyebrow">内容运营 / 个人课程项目 · 2026</p>
-    <h3 class="project-title" tabindex="-1">AI 宣传视频工作流</h3>
-    <div class="case-cover case-video-cover"></div>
-    <p class="reader-intro">围绕 GDPR 科普视频，梳理观众从看到违规情境到理解正确做法的观看路径。</p>
-    <dl class="evidence-metrics"><div><dt>受众画像</dt><dd>3 类</dd></div><div><dt>复盘方案</dt><dd>4 版</dd></div><div><dt>复盘镜头</dt><dd>12 组</dd></div></dl>
-    <div class="case-copy">
-      <section><h4>先定观看路径</h4><p>将内容拆成违规情境、风险解释和正确做法。按受众对规则的熟悉程度设定画像与信息理解指标。</p></section>
-      <section><h4>搭建生产流程</h4><p>用 DeepSeek 和 ChatGPT 辅助制作脚本与分镜，独立串联 ComfyUI 节点，联动即梦、可灵和 Sora 2 制作素材。</p></section>
-      <section><h4>模拟复盘与迭代</h4><p>按信息清晰度、镜头连贯性和复用成本对比四版方案，整理问题、下轮优先级及可复用的节点流程。</p></section>
+    <div class="movie-spread">
+      <div class="movie-page movie-screen-page"><p class="movie-page-label">影像作品册</p><div class="case-cover case-video-cover"></div><p class="movie-footnote">President Show / AI FILM STUDY</p></div>
+      <div class="movie-page movie-notes">
+        <p class="eyebrow">内容运营 / 个人课程项目 · 2026</p>
+        <h3 class="project-title" tabindex="-1">AI 宣传视频工作流</h3>
+        <p class="reader-intro">围绕 GDPR 科普视频，梳理观众从看到违规情境到理解正确做法的观看路径。</p>
+        <dl class="evidence-metrics"><div><dt>受众画像</dt><dd>3 类</dd></div><div><dt>复盘方案</dt><dd>4 版</dd></div><div><dt>复盘镜头</dt><dd>12 组</dd></div></dl>
+        <div class="case-copy">
+          <section><h4>先定观看路径</h4><p>将内容拆成违规情境、风险解释和正确做法。按受众对规则的熟悉程度设定画像与信息理解指标。</p></section>
+          <section><h4>搭建生产流程</h4><p>用 DeepSeek 和 ChatGPT 辅助制作脚本与分镜，独立串联 ComfyUI 节点，联动即梦、可灵和 Sora 2 制作素材。</p></section>
+          <section><h4>模拟复盘与迭代</h4><p>按信息清晰度、镜头连贯性和复用成本对比四版方案，整理问题、下轮优先级及可复用的节点流程。</p></section>
+        </div>
+      </div>
     </div>
   </template>
 

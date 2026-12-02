@@ -284,6 +284,7 @@ function updateBackButton() {
 }
 
 function foldBook(book, restoreFocus = false, motion = true) {
+  window.closeMovieCinema?.();
   const volume = book.closest('.book-volume');
   const front = volume.querySelector('.book-front');
   front.querySelector('video')?.pause();
@@ -323,6 +324,7 @@ function showBook(book) {
     const video = front.querySelector('.case-film-player');
     if (video) {
       video.addEventListener('error', () => { front.querySelector('.case-film-error').hidden = false; });
+      window.initMovieAlbum?.(front);
     }
   }
   volume.classList.remove('is-closing');
@@ -483,6 +485,7 @@ function getRoute() {
 }
 
 function mountReader(view, project) {
+  window.closeMovieCinema?.();
   reader.dataset.view = view;
   carrier.dataset.material = view;
   activeBook = undefined;
@@ -542,6 +545,7 @@ function openReader(view, trigger, project) {
 
 async function closeReader() {
   if (!reader.open || closing) return;
+  window.closeMovieCinema?.();
   closing = true;
   content.inert = true;
   content.querySelector('video')?.pause();
